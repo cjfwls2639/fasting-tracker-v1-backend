@@ -1,0 +1,26 @@
+package com.github.cjfwls2639.fastingtracker.controller;
+
+import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
+import com.github.cjfwls2639.fastingtracker.entity.Meal;
+import com.github.cjfwls2639.fastingtracker.repository.MealRepository;
+import com.github.cjfwls2639.fastingtracker.service.MealService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/meals")
+public class MealController {
+
+    private final MealService mealService;
+
+    public MealController(MealService mealService) {
+        this.mealService = mealService;
+    }
+
+    @PostMapping
+    public String createMeal(@RequestBody MealCreateRequest request) {
+
+        mealService.createMeal(request);
+
+        return "저장 완료";
+    }
+}
