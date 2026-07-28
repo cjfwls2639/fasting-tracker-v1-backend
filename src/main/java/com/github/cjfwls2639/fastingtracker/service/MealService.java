@@ -1,9 +1,13 @@
 package com.github.cjfwls2639.fastingtracker.service;
 
 import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
+import com.github.cjfwls2639.fastingtracker.dto.MealResponse;
 import com.github.cjfwls2639.fastingtracker.entity.Meal;
 import com.github.cjfwls2639.fastingtracker.repository.MealRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class MealService {
@@ -11,6 +15,22 @@ public class MealService {
 
     public MealService(MealRepository mealRepository){
         this.mealRepository = mealRepository;
+    }
+
+    public List<MealResponse> getMeals(){
+        List<Meal> meals = mealRepository.findAll();
+        List<MealResponse> responses = new ArrayList<>();
+        for(Meal meal : meals){
+            MealResponse response = new MealResponse(
+                    meal.getId(),
+                    meal.getMealType(),
+                    meal.getTime()
+            );
+
+            responses.add(response);
+        }
+
+        return responses;
     }
 
     public void createMeal(MealCreateRequest request){
