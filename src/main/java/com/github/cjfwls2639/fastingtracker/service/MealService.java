@@ -3,6 +3,7 @@ package com.github.cjfwls2639.fastingtracker.service;
 import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
 import com.github.cjfwls2639.fastingtracker.dto.MealResponse;
 import com.github.cjfwls2639.fastingtracker.entity.Meal;
+import com.github.cjfwls2639.fastingtracker.exception.MealNotFoundException;
 import com.github.cjfwls2639.fastingtracker.repository.MealRepository;
 import org.springframework.stereotype.Service;
 
@@ -44,7 +45,7 @@ public class MealService {
 
     public MealResponse getMeal(Long id) {
         Meal meal = mealRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new MealNotFoundException((id)));
 
         return new MealResponse(
                 meal.getId(),
