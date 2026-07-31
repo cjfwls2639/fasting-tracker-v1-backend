@@ -17,6 +17,15 @@ public class MealService {
         this.mealRepository = mealRepository;
     }
 
+    public void createMeal(MealCreateRequest request) {
+        Meal meal = new Meal(
+                request.mealType(),
+                request.time()
+        );
+
+        mealRepository.save(meal);
+    }
+
     public List<MealResponse> getMeals(){
         List<Meal> meals = mealRepository.findAll();
         List<MealResponse> responses = new ArrayList<>();
@@ -33,12 +42,14 @@ public class MealService {
         return responses;
     }
 
-    public void createMeal(MealCreateRequest request){
-        Meal meal = new Meal(
-                request.mealType(),
-                request.time()
-        );
+    public MealResponse getMeal(Long id) {
+        Meal meal = mealRepository.findById(id)
+                .orElseThrow();
 
-        mealRepository.save(meal);
+        return new MealResponse(
+                meal.getId(),
+                meal.getMealType(),
+                meal.getTime()
+        );
     }
 }
