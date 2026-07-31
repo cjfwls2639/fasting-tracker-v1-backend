@@ -31,13 +31,7 @@ public class MealService {
         List<Meal> meals = mealRepository.findAll();
         List<MealResponse> responses = new ArrayList<>();
         for(Meal meal : meals){
-            MealResponse response = new MealResponse(
-                    meal.getId(),
-                    meal.getMealType(),
-                    meal.getTime()
-            );
-
-            responses.add(response);
+            responses.add(toResponse(meal));
         }
 
         return responses;
@@ -45,8 +39,12 @@ public class MealService {
 
     public MealResponse getMeal(Long id) {
         Meal meal = mealRepository.findById(id)
-                .orElseThrow(() -> new MealNotFoundException((id)));
+                .orElseThrow(() -> new MealNotFoundException(id));
 
+        return toResponse(meal);
+    }
+
+    private MealResponse toResponse(Meal meal) {
         return new MealResponse(
                 meal.getId(),
                 meal.getMealType(),

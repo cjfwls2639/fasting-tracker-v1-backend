@@ -23,6 +23,11 @@ public class MealController {
         return "저장 완료";
     }
 
+    @GetMapping
+    public List<MealResponse> getMeals() {
+        return mealService.getMeals();
+    }
+
     @GetMapping("/{id}")
     public MealResponse getMeal(@PathVariable Long id) {
         return mealService.getMeal(id);
