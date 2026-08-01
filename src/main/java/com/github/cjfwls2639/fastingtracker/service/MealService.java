@@ -2,10 +2,12 @@ package com.github.cjfwls2639.fastingtracker.service;
 
 import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
 import com.github.cjfwls2639.fastingtracker.dto.MealResponse;
+import com.github.cjfwls2639.fastingtracker.dto.MealUpdateRequest;
 import com.github.cjfwls2639.fastingtracker.entity.Meal;
 import com.github.cjfwls2639.fastingtracker.exception.MealNotFoundException;
 import com.github.cjfwls2639.fastingtracker.repository.MealRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,5 +52,18 @@ public class MealService {
                 meal.getMealType(),
                 meal.getTime()
         );
+    }
+
+    @Transactional
+    public MealResponse updateMeal(Long id, MealUpdateRequest request) {
+        Meal meal = mealRepository.findById(id)
+                .orElseThrow(() -> new MealNotFoundException(id));
+
+        meal.update(
+                request.mealType(),
+                request.time()
+        );
+
+        return toResponse(meal);
     }
 }

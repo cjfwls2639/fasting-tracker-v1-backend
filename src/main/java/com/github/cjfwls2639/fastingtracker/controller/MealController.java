@@ -2,6 +2,7 @@ package com.github.cjfwls2639.fastingtracker.controller;
 
 import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
 import com.github.cjfwls2639.fastingtracker.dto.MealResponse;
+import com.github.cjfwls2639.fastingtracker.dto.MealUpdateRequest;
 import com.github.cjfwls2639.fastingtracker.service.MealService;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,5 +32,13 @@ public class MealController {
     @GetMapping("/{id}")
     public MealResponse getMeal(@PathVariable Long id) {
         return mealService.getMeal(id);
+    }
+
+    @PutMapping("/{id}")
+    public MealResponse updateMeal(
+            @PathVariable Long id,
+            @RequestBody MealUpdateRequest request
+    ) {
+        return mealService.updateMeal(id, request);
     }
 }

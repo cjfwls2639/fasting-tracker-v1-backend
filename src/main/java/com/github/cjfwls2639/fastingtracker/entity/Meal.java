@@ -25,6 +25,11 @@ public class Meal {
         this.time = time;
     }
 
+    public void update(String mealType, LocalDateTime time) {
+        this.mealType = mealType;
+        this.time = time;
+    }
+
     public Long getId(){
         return id;
     }
