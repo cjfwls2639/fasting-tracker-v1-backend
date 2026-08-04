@@ -23,7 +23,9 @@ public class MealService {
     public void createMeal(MealCreateRequest request) {
         Meal meal = new Meal(
                 request.mealType(),
-                request.time()
+                request.endedAt(),
+                request.menu(),
+                request.memo()
         );
 
         mealRepository.save(meal);
@@ -50,7 +52,9 @@ public class MealService {
         return new MealResponse(
                 meal.getId(),
                 meal.getMealType(),
-                meal.getTime()
+                meal.getEndedAt(),
+                meal.getMenu(),
+                meal.getMemo()
         );
     }
 
@@ -61,7 +65,9 @@ public class MealService {
 
         meal.update(
                 request.mealType(),
-                request.time()
+                request.endedAt(),
+                request.menu(),
+                request.memo()
         );
 
         return toResponse(meal);

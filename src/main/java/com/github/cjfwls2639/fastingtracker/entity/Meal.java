@@ -15,19 +15,27 @@ public class Meal {
 
     private String mealType;
 
-    private LocalDateTime time;
+    private LocalDateTime endedAt;
+
+    private String menu;
+
+    private String memo;
 
     protected Meal(){
     }
 
-    public Meal(String mealType, LocalDateTime time){
+    public Meal(String mealType, LocalDateTime endedAt, String menu, String memo){
         this.mealType = mealType;
-        this.time = time;
+        this.endedAt = endedAt;
+        this.menu = menu;
+        this.memo = memo;
     }
 
-    public void update(String mealType, LocalDateTime time) {
+    public void update(String mealType, LocalDateTime endedAt, String menu, String memo) {
         this.mealType = mealType;
-        this.time = time;
+        this.endedAt = endedAt;
+        this.menu = menu;
+        this.memo = memo;
     }
 
     public Long getId(){
@@ -38,7 +46,15 @@ public class Meal {
         return mealType;
     }
 
-    public LocalDateTime getTime(){
-        return time;
+    public LocalDateTime getEndedAt(){
+        return endedAt;
+    }
+
+    public String getMenu(){
+        return menu;
+    }
+
+    public String getMemo(){
+        return memo;
     }
 }

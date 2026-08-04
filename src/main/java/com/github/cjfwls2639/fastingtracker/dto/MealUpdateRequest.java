@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 public record MealUpdateRequest(
         String mealType,
-        LocalDateTime time
+        LocalDateTime endedAt,
+        String menu,
+        String memo
 ) {
 }

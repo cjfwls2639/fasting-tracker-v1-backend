@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 public record MealResponse (
         Long id,
         String mealType,
-        LocalDateTime time
+        LocalDateTime endedAt,
+        String menu,
+        String memo
 ) {
 }
