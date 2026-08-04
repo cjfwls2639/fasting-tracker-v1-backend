@@ -4,6 +4,7 @@ import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
 import com.github.cjfwls2639.fastingtracker.dto.MealResponse;
 import com.github.cjfwls2639.fastingtracker.dto.MealUpdateRequest;
 import com.github.cjfwls2639.fastingtracker.service.MealService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class MealController {
     }
 
     @PostMapping
-    public String createMeal(@RequestBody MealCreateRequest request) {
+    public String createMeal(@Valid @RequestBody MealCreateRequest request) {
         mealService.createMeal(request);
         return "저장 완료";
     }
@@ -37,7 +38,7 @@ public class MealController {
     @PutMapping("/{id}")
     public MealResponse updateMeal(
             @PathVariable Long id,
-            @RequestBody MealUpdateRequest request
+            @Valid @RequestBody MealUpdateRequest request
     ) {
         return mealService.updateMeal(id, request);
     }
