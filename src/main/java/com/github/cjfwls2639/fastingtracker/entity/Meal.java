@@ -1,9 +1,8 @@
 package com.github.cjfwls2639.fastingtracker.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +12,8 @@ public class Meal {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String mealType;
+    @Enumerated(EnumType.STRING)
+    private MealType mealType;
 
     private LocalDateTime endedAt;
 
@@ -24,14 +24,14 @@ public class Meal {
     protected Meal(){
     }
 
-    public Meal(String mealType, LocalDateTime endedAt, String menu, String memo){
+    public Meal(MealType mealType, LocalDateTime endedAt, String menu, String memo){
         this.mealType = mealType;
         this.endedAt = endedAt;
         this.menu = menu;
         this.memo = memo;
     }
 
-    public void update(String mealType, LocalDateTime endedAt, String menu, String memo) {
+    public void update(MealType mealType, LocalDateTime endedAt, String menu, String memo) {
         this.mealType = mealType;
         this.endedAt = endedAt;
         this.menu = menu;
@@ -42,7 +42,7 @@ public class Meal {
         return id;
     }
 
-    public String getMealType(){
+    public MealType getMealType(){
         return mealType;
     }
 

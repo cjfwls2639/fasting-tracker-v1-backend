@@ -1,14 +1,14 @@
 package com.github.cjfwls2639.fastingtracker.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import com.github.cjfwls2639.fastingtracker.entity.MealType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
 public record MealCreateRequest (
-        @NotBlank(message = "식사 종류는 필수입니다.")
-        String mealType,
+        @NotNull(message = "식사 종류는 필수입니다.")
+        MealType mealType,
 
         @NotNull(message = "식사 종료 시간은 필수입니다.")
         LocalDateTime endedAt,
