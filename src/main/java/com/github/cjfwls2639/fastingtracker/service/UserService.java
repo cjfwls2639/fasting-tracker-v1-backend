@@ -1,8 +1,10 @@
 package com.github.cjfwls2639.fastingtracker.service;
 
+import com.github.cjfwls2639.fastingtracker.dto.LoginRequest;
 import com.github.cjfwls2639.fastingtracker.dto.UserCreateRequest;
 import com.github.cjfwls2639.fastingtracker.entity.User;
 import com.github.cjfwls2639.fastingtracker.exception.DuplicateEmailException;
+import com.github.cjfwls2639.fastingtracker.exception.LoginFailedExecption;
 import com.github.cjfwls2639.fastingtracker.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -37,5 +39,18 @@ public class UserService {
         );
 
         userRepository.save(user);
+    }
+
+    public User login(LoginRequest request){
+        User user = userRepository.findByEmail(request.email())
+                .orElseThrow(LoginFailedExecption::new);
+
+        if (!passwordEncoder.matches(
+                request.password(),
+                user.getPassword()
+        )){
+            throw new LoginFailedExecption();
+        }
+        return user;
     }
 }

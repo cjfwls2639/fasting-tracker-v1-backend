@@ -64,4 +64,16 @@ public class GlobalExceptionHandler {
                         e.getMessage()
                 ));
     }
+
+    @ExceptionHandler(LoginFailedExecption.class)
+    public ResponseEntity<Map<String, String>> handleLoginFailed(
+            LoginFailedExecption e
+    ){
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of(
+                        "message",
+                        e.getMessage()
+                ));
+    }
 }
