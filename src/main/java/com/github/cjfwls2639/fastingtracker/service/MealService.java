@@ -4,8 +4,10 @@ import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
 import com.github.cjfwls2639.fastingtracker.dto.MealResponse;
 import com.github.cjfwls2639.fastingtracker.dto.MealUpdateRequest;
 import com.github.cjfwls2639.fastingtracker.entity.Meal;
+import com.github.cjfwls2639.fastingtracker.entity.User;
 import com.github.cjfwls2639.fastingtracker.exception.MealNotFoundException;
 import com.github.cjfwls2639.fastingtracker.repository.MealRepository;
+import com.github.cjfwls2639.fastingtracker.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,26 +17,39 @@ import java.util.List;
 @Service
 public class MealService {
     private final MealRepository mealRepository;
+    private final UserRepository userRepository;
 
-    public MealService(MealRepository mealRepository){
+    public MealService(MealRepository mealRepository,
+                       UserRepository userRepository
+    ){
         this.mealRepository = mealRepository;
+        this.userRepository = userRepository;
     }
 
-    public void createMeal(MealCreateRequest request) {
+    public void createMeal(
+            Long userId,
+            MealCreateRequest request
+    ) {
+        User user = userRepository.findById(userId)
+                .orElseThrow();
         Meal meal = new Meal(
                 request.mealType(),
                 request.endedAt(),
                 request.menu(),
-                request.memo()
+                request.memo(),
+                user
         );
 
-        mealRepository.save(meal);
+        Meal savedMeal = mealRepository.save(meal);
+
+        mealRepository.save(savedMeal);
     }
 
-    public List<MealResponse> getMeals(){
-        List<Meal> meals = mealRepository.findAll();
+    public List<MealResponse> getMeals(Long userId) {
+        List<Meal> meals = mealRepository.findAllByUserId(userId);
         List<MealResponse> responses = new ArrayList<>();
-        for(Meal meal : meals){
+
+        for (Meal meal : meals) {
             responses.add(toResponse(meal));
         }
 

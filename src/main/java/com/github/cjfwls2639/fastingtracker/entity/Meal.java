@@ -31,11 +31,18 @@ public class Meal {
     protected Meal(){
     }
 
-    public Meal(MealType mealType, LocalDateTime endedAt, String menu, String memo){
+    public Meal(
+            MealType mealType,
+            LocalDateTime endedAt,
+            String menu,
+            String memo,
+            User user
+    ){
         this.mealType = mealType;
         this.endedAt = endedAt;
         this.menu = menu;
         this.memo = memo;
+        this.user = user;
     }
 
     public void update(MealType mealType, LocalDateTime endedAt, String menu, String memo) {

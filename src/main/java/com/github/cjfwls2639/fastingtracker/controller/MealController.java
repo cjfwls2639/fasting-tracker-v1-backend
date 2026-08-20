@@ -6,7 +6,9 @@ import com.github.cjfwls2639.fastingtracker.dto.MealUpdateRequest;
 import com.github.cjfwls2639.fastingtracker.service.MealService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
+import java.net.Authenticator;
 import java.util.List;
 
 @RestController
@@ -20,14 +22,21 @@ public class MealController {
     }
 
     @PostMapping
-    public String createMeal(@Valid @RequestBody MealCreateRequest request) {
-        mealService.createMeal(request);
+    public String createMeal(
+            Authentication authentication,
+            @Valid @RequestBody MealCreateRequest request
+    ) {
+        Long userId = (Long) authentication.getPrincipal();
+
+        mealService.createMeal(userId, request);
+
         return "저장 완료";
     }
 
     @GetMapping
-    public List<MealResponse> getMeals() {
-        return mealService.getMeals();
+    public List<MealResponse> getMeals(Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return mealService.getMeals(userId);
     }
 
     @GetMapping("/{id}")
