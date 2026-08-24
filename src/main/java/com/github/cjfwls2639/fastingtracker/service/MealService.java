@@ -16,12 +16,14 @@ import java.util.List;
 
 @Service
 public class MealService {
+
     private final MealRepository mealRepository;
     private final UserRepository userRepository;
 
-    public MealService(MealRepository mealRepository,
-                       UserRepository userRepository
-    ){
+    public MealService(
+            MealRepository mealRepository,
+            UserRepository userRepository
+    ) {
         this.mealRepository = mealRepository;
         this.userRepository = userRepository;
     }
@@ -32,6 +34,7 @@ public class MealService {
     ) {
         User user = userRepository.findById(userId)
                 .orElseThrow();
+
         Meal meal = new Meal(
                 request.mealType(),
                 request.endedAt(),
@@ -40,9 +43,7 @@ public class MealService {
                 user
         );
 
-        Meal savedMeal = mealRepository.save(meal);
-
-        mealRepository.save(savedMeal);
+        mealRepository.save(meal);
     }
 
     public List<MealResponse> getMeals(Long userId) {
@@ -56,8 +57,8 @@ public class MealService {
         return responses;
     }
 
-    public MealResponse getMeal(Long id) {
-        Meal meal = mealRepository.findById(id)
+    public MealResponse getMeal(Long id, Long userId) {
+        Meal meal = mealRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new MealNotFoundException(id));
 
         return toResponse(meal);
@@ -74,8 +75,12 @@ public class MealService {
     }
 
     @Transactional
-    public MealResponse updateMeal(Long id, MealUpdateRequest request) {
-        Meal meal = mealRepository.findById(id)
+    public MealResponse updateMeal(
+            Long id,
+            Long userId,
+            MealUpdateRequest request
+    ) {
+        Meal meal = mealRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new MealNotFoundException(id));
 
         meal.update(

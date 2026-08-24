@@ -7,8 +7,6 @@ import com.github.cjfwls2639.fastingtracker.service.MealService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
-
-import java.net.Authenticator;
 import java.util.List;
 
 @RestController
@@ -40,15 +38,21 @@ public class MealController {
     }
 
     @GetMapping("/{id}")
-    public MealResponse getMeal(@PathVariable Long id) {
-        return mealService.getMeal(id);
+    public MealResponse getMeal(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        Long userId = (Long) authentication.getPrincipal();
+        return mealService.getMeal(id, userId);
     }
 
     @PutMapping("/{id}")
     public MealResponse updateMeal(
             @PathVariable Long id,
+            Authentication authentication,
             @Valid @RequestBody MealUpdateRequest request
     ) {
-        return mealService.updateMeal(id, request);
+        Long userId = (Long) authentication.getPrincipal();
+        return mealService.updateMeal(id, userId, request);
     }
 }
