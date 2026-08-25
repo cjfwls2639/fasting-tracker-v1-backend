@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -45,11 +46,27 @@ public class FastingSessionController {
 
     @GetMapping
     public List<FastingSessionResponse> getFastingSessions(
-            Authentication authentication
+            Authentication authentication,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
     ) {
         Long userId = (Long) authentication.getPrincipal();
 
-        return fastingSessionService.getFastingSessions(userId);
+        if (startDate == null && endDate == null) {
+            return fastingSessionService.getFastingSessions(userId);
+        }
+
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException(
+                    "startDate와 endDate는 함께 입력해야 합니다."
+            );
+        }
+
+        return fastingSessionService.getFastingSessions(
+                userId,
+                startDate,
+                endDate
+        );
     }
 
     @GetMapping("/current")

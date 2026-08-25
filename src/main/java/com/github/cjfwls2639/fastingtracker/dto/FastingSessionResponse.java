@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public record FastingSessionResponse(
         Long id,
         LocalDateTime startTime,
-        LocalDateTime endTime
+        LocalDateTime endTime,
+        Long durationMinutes
 ) {
 }

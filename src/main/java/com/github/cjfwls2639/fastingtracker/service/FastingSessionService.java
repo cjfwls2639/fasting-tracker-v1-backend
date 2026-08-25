@@ -10,6 +10,9 @@ import com.github.cjfwls2639.fastingtracker.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -84,11 +87,49 @@ public class FastingSessionService {
         return responses;
     }
 
+    public List<FastingSessionResponse> getFastingSessions(
+            Long userId,
+            LocalDate startDate,
+            LocalDate endDate
+    ) {
+        LocalDateTime startTime = startDate.atStartOfDay();
+
+        LocalDateTime endTime = endDate
+                .plusDays(1)
+                .atStartOfDay();
+
+        List<FastingSession> sessions =
+                fastingSessionRepository
+                        .findAllByUserIdAndStartTimeBetween(
+                                userId,
+                                startTime,
+                                endTime
+                        );
+
+        List<FastingSessionResponse> responses = new ArrayList<>();
+
+        for (FastingSession session : sessions) {
+            responses.add(toResponse(session));
+        }
+
+        return responses;
+    }
+
     private FastingSessionResponse toResponse(FastingSession session) {
+        Long durationMinutes = null;
+
+        if (session.getEndTime() != null) {
+            durationMinutes = Duration.between(
+                    session.getStartTime(),
+                    session.getEndTime()
+            ).toMinutes();
+        }
+
         return new FastingSessionResponse(
                 session.getId(),
                 session.getStartTime(),
-                session.getEndTime()
+                session.getEndTime(),
+                durationMinutes
         );
     }
 
