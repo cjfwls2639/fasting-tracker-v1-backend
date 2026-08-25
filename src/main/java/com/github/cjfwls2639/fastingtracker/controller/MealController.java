@@ -55,4 +55,16 @@ public class MealController {
         Long userId = (Long) authentication.getPrincipal();
         return mealService.updateMeal(id, userId, request);
     }
+
+    @DeleteMapping("/{id}")
+    public String deleteMeal(
+            @PathVariable Long id,
+            Authentication authentication
+    ){
+        Long userId = (Long) authentication.getPrincipal();
+
+        mealService.deleteMeal(id, userId);
+
+        return "삭제완료";
+    }
 }

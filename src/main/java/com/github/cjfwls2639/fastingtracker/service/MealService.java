@@ -92,4 +92,12 @@ public class MealService {
 
         return toResponse(meal);
     }
+
+    @Transactional
+    public void deleteMeal(Long id, Long userId){
+        Meal meal = mealRepository.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new MealNotFoundException(id));
+
+        mealRepository.delete(meal);
+    }
 }
