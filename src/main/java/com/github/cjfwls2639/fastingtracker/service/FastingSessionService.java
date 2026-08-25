@@ -60,6 +60,12 @@ public class FastingSessionService {
                                 new IllegalStateException("진행 중인 단식이 없습니다.")
                         );
 
+        if (!request.endTime().isAfter(session.getStartTime())) {
+            throw new IllegalArgumentException(
+                    "단식 종료 시간은 시작 시간보다 이후여야 합니다."
+            );
+        }
+
         session.end(request.endTime());
 
         return toResponse(session);
@@ -84,5 +90,15 @@ public class FastingSessionService {
                 session.getStartTime(),
                 session.getEndTime()
         );
+    }
+
+    public FastingSessionResponse getCurrentFasting(Long userId) {
+        FastingSession session =
+                fastingSessionRepository.findByUserIdAndEndTimeIsNull(userId)
+                        .orElseThrow(() ->
+                                new IllegalStateException("진행 중인 단식이 없습니다.")
+                        );
+
+        return toResponse(session);
     }
 }

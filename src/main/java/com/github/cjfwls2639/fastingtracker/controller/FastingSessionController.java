@@ -51,4 +51,13 @@ public class FastingSessionController {
 
         return fastingSessionService.getFastingSessions(userId);
     }
+
+    @GetMapping("/current")
+    public FastingSessionResponse getCurrentFasting(
+            Authentication authentication
+    ) {
+        Long userId = (Long) authentication.getPrincipal();
+
+        return fastingSessionService.getCurrentFasting(userId);
+    }
 }
