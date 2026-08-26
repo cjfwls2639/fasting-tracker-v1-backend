@@ -4,6 +4,7 @@ import com.github.cjfwls2639.fastingtracker.dto.FastingEndRequest;
 import com.github.cjfwls2639.fastingtracker.dto.FastingSessionResponse;
 import com.github.cjfwls2639.fastingtracker.dto.FastingStartRequest;
 import com.github.cjfwls2639.fastingtracker.service.FastingSessionService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/fasting-sessions")
 public class FastingSessionController {

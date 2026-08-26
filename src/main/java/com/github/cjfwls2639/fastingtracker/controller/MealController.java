@@ -3,12 +3,15 @@ package com.github.cjfwls2639.fastingtracker.controller;
 import com.github.cjfwls2639.fastingtracker.dto.MealCreateRequest;
 import com.github.cjfwls2639.fastingtracker.dto.MealResponse;
 import com.github.cjfwls2639.fastingtracker.dto.MealUpdateRequest;
+import com.github.cjfwls2639.fastingtracker.dto.MessageResponse;
 import com.github.cjfwls2639.fastingtracker.service.MealService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import java.util.List;
 
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/meals")
 public class MealController {
@@ -20,15 +23,13 @@ public class MealController {
     }
 
     @PostMapping
-    public String createMeal(
+    public MealResponse createMeal(
             Authentication authentication,
             @Valid @RequestBody MealCreateRequest request
     ) {
         Long userId = (Long) authentication.getPrincipal();
 
-        mealService.createMeal(userId, request);
-
-        return "저장 완료";
+        return mealService.createMeal(userId, request);
     }
 
     @GetMapping
@@ -57,7 +58,7 @@ public class MealController {
     }
 
     @DeleteMapping("/{id}")
-    public String deleteMeal(
+    public MessageResponse deleteMeal(
             @PathVariable Long id,
             Authentication authentication
     ){
@@ -65,6 +66,6 @@ public class MealController {
 
         mealService.deleteMeal(id, userId);
 
-        return "삭제완료";
+        return new MessageResponse("식사가 삭제되었습니다.");
     }
 }

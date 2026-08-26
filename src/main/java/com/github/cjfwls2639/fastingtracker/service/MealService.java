@@ -28,7 +28,7 @@ public class MealService {
         this.userRepository = userRepository;
     }
 
-    public void createMeal(
+    public MealResponse createMeal(
             Long userId,
             MealCreateRequest request
     ) {
@@ -43,7 +43,9 @@ public class MealService {
                 user
         );
 
-        mealRepository.save(meal);
+        Meal savedMeal = mealRepository.save(meal);
+
+        return toResponse(savedMeal);
     }
 
     public List<MealResponse> getMeals(Long userId) {

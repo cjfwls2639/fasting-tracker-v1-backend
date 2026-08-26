@@ -1,5 +1,6 @@
 package com.github.cjfwls2639.fastingtracker.exception;
 
+import com.github.cjfwls2639.fastingtracker.dto.MessageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -14,11 +15,12 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MealNotFoundException.class)
-    public ResponseEntity<String> handleMealNotFound(MealNotFoundException e) {
-
+    public ResponseEntity<MessageResponse> handleMealNotFound(
+            MealNotFoundException e
+    ) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(e.getMessage());
+                .body(new MessageResponse(e.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
