@@ -42,15 +42,19 @@ public class UserService {
     }
 
     public User login(LoginRequest request){
+
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(LoginFailedExecption::new);
 
-        if (!passwordEncoder.matches(
+        boolean matches = passwordEncoder.matches(
                 request.password(),
                 user.getPassword()
-        )){
+        );
+
+        if (!matches){
             throw new LoginFailedExecption();
         }
+
         return user;
     }
 }

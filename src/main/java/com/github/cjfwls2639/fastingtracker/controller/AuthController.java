@@ -1,14 +1,13 @@
 package com.github.cjfwls2639.fastingtracker.controller;
 
 import com.github.cjfwls2639.fastingtracker.dto.LoginRequest;
+import com.github.cjfwls2639.fastingtracker.dto.LoginResponse;
 import com.github.cjfwls2639.fastingtracker.entity.User;
 import com.github.cjfwls2639.fastingtracker.jwt.JwtProvider;
 import com.github.cjfwls2639.fastingtracker.service.UserService;
-import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/login")
 public class AuthController {
 
     private final UserService userService;
@@ -22,10 +21,12 @@ public class AuthController {
         this.jwtProvider = jwtProvider;
     }
 
-    @PostMapping
-    public String login(@Valid @RequestBody LoginRequest request) {
-        User user = userService.login(request);
+    @PostMapping("/login")
+    public LoginResponse login(@RequestBody LoginRequest request) {
 
-        return jwtProvider.createToken(user.getId());
+        User user = userService.login(request);
+        String token = jwtProvider.createToken(user.getId());
+
+        return new LoginResponse(token);
     }
 }
