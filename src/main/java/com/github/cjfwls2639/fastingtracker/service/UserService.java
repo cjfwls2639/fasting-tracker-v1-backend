@@ -8,6 +8,7 @@ import com.github.cjfwls2639.fastingtracker.exception.LoginFailedExecption;
 import com.github.cjfwls2639.fastingtracker.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @Service
 public class UserService {
@@ -46,15 +47,30 @@ public class UserService {
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(LoginFailedExecption::new);
 
-        boolean matches = passwordEncoder.matches(
-                request.password(),
-                user.getPassword()
-        );
-
-        if (!matches){
+        String encodedPassword = user.getPassword();
+        if(encodedPassword == null
+            || !passwordEncoder.matches(request.password(), encodedPassword)){
             throw new LoginFailedExecption();
         }
 
         return user;
+    }
+
+    public User loginWithGoogle(String subject, String email, String nickname) {
+        return userRepository.findByGoogleSubject(subject)
+                .orElseGet(() -> createGoogleUser(subject, email, nickname));
+    }
+
+    private User createGoogleUser(String subject, String email, String nickname) {
+        try {
+            return userRepository.saveAndFlush(
+                    User.fromGoogle(email, nickname, subject)
+            );
+        } catch (DataIntegrityViolationException exception) {
+            return userRepository.findByGoogleSubject(subject)
+                    .orElseThrow(() -> userRepository.existsByEmail(email)
+                            ? new DuplicateEmailException(email)
+                            : exception);
+        }
     }
 }

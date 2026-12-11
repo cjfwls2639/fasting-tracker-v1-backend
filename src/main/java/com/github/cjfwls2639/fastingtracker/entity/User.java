@@ -18,8 +18,11 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String password;
+
+    @Column(name = "google_sub", unique = true)
+    private String googleSubject;
 
     @Column(nullable = false)
     private String nickname;
@@ -47,5 +50,11 @@ public class User {
 
     public String getNickname() {
         return nickname;
+    }
+
+    public static User fromGoogle(String email, String nickname, String googleSubject){
+        User user = new User(email, null, nickname);
+        user.googleSubject = googleSubject;
+        return user;
     }
 }
