@@ -31,8 +31,6 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/login/google").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/login/google", "/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.POST, "/login/google", "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers(
                                 "/users",
