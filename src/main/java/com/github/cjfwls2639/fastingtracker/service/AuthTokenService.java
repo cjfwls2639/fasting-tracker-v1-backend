@@ -64,6 +64,9 @@ public class AuthTokenService {
             session.revoke(now);
             return Optional.empty();
         }
+        if (session == null || !session.isActiveAt(now)) {
+            return Optional.empty();
+        }
 
         token.markUsed(now);
         session.extendExpiry(now.plusDays(REFRESH_IDLE_DAYS));
