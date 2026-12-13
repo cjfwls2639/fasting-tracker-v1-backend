@@ -33,13 +33,19 @@ public class AuthController {
     }
 
     @PostMapping("/auth/refresh")
-    public ResponseEntity<LoginResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+    public ResponseEntity<LoginResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         return authTokenService.refresh(request.refreshToken())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
 
-    public record RefreshRequest(
+    @PostMapping("/auth/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authTokenService.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record RefreshTokenRequest(
             @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{43}") String refreshToken
     ) {
     }

@@ -53,16 +53,8 @@ public class AuthTokenService {
     @Transactional
     public Optional<LoginResponse> refresh(String refreshToken) {
         String tokenHash = hashRefreshToken(refreshToken);
-        Optional<Long> sessionId = tokenRepository.findSessionIdByTokenHash(tokenHash);
-        if (sessionId.isEmpty()) {
-            return Optional.empty();
-        }
-
-        RefreshSession session = sessionRepository.findByIdForUpdate(sessionId.get()).orElse(null);
+        RefreshSession session = lockSession(tokenHash).orElse(null);
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        if (session == null || !session.isActiveAt(now)) {
-            return Optional.empty();
-        }
 
         RefreshToken token = tokenRepository.findByTokenHashForUpdate(tokenHash).orElse(null);
         if (token == null) {
@@ -99,5 +91,20 @@ public class AuthTokenService {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is unavailable", e);
         }
+    }
+
+    @Transactional
+    public void logout(String refreshToken) {
+        RefreshSession session = lockSession(hashRefreshToken(refreshToken)).orElse(null);
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+
+        if (session != null && session.isActiveAt(now)) {
+            session.revoke(now);
+        }
+    }
+
+    private Optional<RefreshSession> lockSession(String tokenHash) {
+        return tokenRepository.findSessionIdByTokenHash(tokenHash)
+                .flatMap(sessionRepository::findByIdForUpdate);
     }
 }

@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/login/google").permitAll()
                         .requestMatchers(HttpMethod.POST, "/login/google", "/auth/refresh").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/login/google", "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers(
                                 "/users",
                                 "/login",
