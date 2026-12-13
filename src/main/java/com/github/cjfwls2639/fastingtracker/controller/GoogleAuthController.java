@@ -3,7 +3,7 @@ package com.github.cjfwls2639.fastingtracker.controller;
 import com.github.cjfwls2639.fastingtracker.dto.LoginResponse;
 import com.github.cjfwls2639.fastingtracker.entity.User;
 import com.github.cjfwls2639.fastingtracker.exception.DuplicateEmailException;
-import com.github.cjfwls2639.fastingtracker.jwt.JwtProvider;
+import com.github.cjfwls2639.fastingtracker.service.AuthTokenService;
 import com.github.cjfwls2639.fastingtracker.service.GoogleTokenVerifier;
 import com.github.cjfwls2639.fastingtracker.service.UserService;
 import jakarta.validation.Valid;
@@ -22,16 +22,16 @@ public class GoogleAuthController {
 
     private final GoogleTokenVerifier googleTokenVerifier;
     private final UserService userService;
-    private final JwtProvider jwtProvider;
+    private final AuthTokenService authTokenService;
 
     public GoogleAuthController(
             GoogleTokenVerifier googleTokenVerifier,
             UserService userService,
-            JwtProvider jwtProvider
+            AuthTokenService authTokenService
     ) {
         this.googleTokenVerifier = googleTokenVerifier;
         this.userService = userService;
-        this.jwtProvider = jwtProvider;
+        this.authTokenService = authTokenService;
     }
 
     @PostMapping("/login/google")
@@ -42,7 +42,7 @@ public class GoogleAuthController {
             User user = userService.loginWithGoogle(
                     account.subject(), account.email(), account.nickname()
             );
-            return new LoginResponse(jwtProvider.createToken(user.getId()));
+            return authTokenService.issue(user);
         } catch (DuplicateEmailException exception) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
