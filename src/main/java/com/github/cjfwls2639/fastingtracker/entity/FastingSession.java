@@ -46,4 +46,12 @@ public class FastingSession {
     public void end(LocalDateTime endTime) {
         this.endTime = endTime;
     }
+
+    public void update(
+            LocalDateTime startTime,
+            LocalDateTime endTime
+    ) {
+        this.startTime = startTime;
+        this.endTime = endTime;
+    }
 }

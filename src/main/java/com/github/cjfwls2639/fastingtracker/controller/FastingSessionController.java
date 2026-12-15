@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import com.github.cjfwls2639.fastingtracker.dto.FastingUpdateRequest;
 
 @SecurityRequirement(name = "bearerAuth")
 @RestController
@@ -91,6 +92,21 @@ public class FastingSessionController {
         fastingSessionService.deleteFastingSession(userId, id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public FastingSessionResponse updateFastingSession(
+            @PathVariable("id") Long id,
+            Authentication authentication,
+            @Valid @RequestBody FastingUpdateRequest request
+    ) {
+        Long userId = (Long) authentication.getPrincipal();
+
+        return fastingSessionService.updateFastingSession(
+                userId,
+                id,
+                request
+        );
     }
 
 }

@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import com.github.cjfwls2639.fastingtracker.dto.FastingUpdateRequest;
+import java.time.ZoneId;
 
 @Service
 public class FastingSessionService {
@@ -161,6 +163,72 @@ public class FastingSessionService {
                         .orElseThrow(() ->
                                 new IllegalStateException("진행 중인 단식이 없습니다.")
                         );
+
+        return toResponse(session);
+    }
+
+    @Transactional
+    public FastingSessionResponse updateFastingSession(
+            Long userId,
+            Long id,
+            FastingUpdateRequest request
+    ) {
+        // 1. 본인 소유 기록 조회
+        FastingSession session = fastingSessionRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "단식 기록을 찾을 수 없습니다."
+                ));
+
+        // 2. 진행 중인 단식 수정 방지
+        if (session.getEndTime() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "진행 중인 단식은 수정할 수 없습니다."
+            );
+        }
+
+        LocalDateTime startTime = request.startTime();
+        LocalDateTime endTime = request.endTime();
+
+        // 3. 시작 시간과 종료 시간 순서 검증
+        if (!endTime.isAfter(startTime)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "종료 시간은 시작 시간보다 이후여야 합니다."
+            );
+        }
+
+        // 4. 미래 시간 입력 방지
+        LocalDateTime now =
+                LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+
+        if (endTime.isAfter(now)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "미래 시간은 입력할 수 없습니다."
+            );
+        }
+
+        // 5. 다른 단식 기록과 시간 중복 검사
+        long overlapCount =
+                fastingSessionRepository.countOverlappingSessions(
+                        userId,
+                        id,
+                        startTime,
+                        endTime
+                );
+
+        if (overlapCount > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "다른 단식 기록과 시간이 겹칩니다."
+            );
+        }
+
+        // 6. 단식 기록 수정
+        session.update(startTime, endTime);
 
         return toResponse(session);
     }

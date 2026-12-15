@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface FastingSessionRepository
         extends JpaRepository<FastingSession, Long> {
@@ -22,5 +24,20 @@ public interface FastingSessionRepository
             Long userId,
             LocalDateTime startTime,
             LocalDateTime endTime
+    );
+
+    @Query("""
+        SELECT COUNT(f)
+        FROM FastingSession f
+        WHERE f.user.id = :userId
+        AND f.id <> :id
+        AND f.startTime < :endTime
+        AND (f.endTime IS NULL OR f.endTime > :startTime)
+        """)
+    long countOverlappingSessions(
+            @Param("userId") Long userId,
+            @Param("id") Long id,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime
     );
 }
