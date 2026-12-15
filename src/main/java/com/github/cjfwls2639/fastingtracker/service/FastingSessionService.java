@@ -15,6 +15,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FastingSessionService {
@@ -131,6 +133,26 @@ public class FastingSessionService {
                 session.getEndTime(),
                 durationMinutes
         );
+
+    }
+    @Transactional
+    public void deleteFastingSession(Long userId, Long id) {
+
+        FastingSession session = fastingSessionRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "단식 기록을 찾을 수 없습니다."
+                ));
+
+        if (session.getEndTime() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "진행 중인 단식은 삭제할 수 없습니다."
+            );
+        }
+
+        fastingSessionRepository.delete(session);
     }
 
     public FastingSessionResponse getCurrentFasting(Long userId) {

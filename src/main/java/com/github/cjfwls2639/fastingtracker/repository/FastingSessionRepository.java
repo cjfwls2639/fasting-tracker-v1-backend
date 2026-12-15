@@ -16,6 +16,8 @@ public interface FastingSessionRepository
 
     Optional<FastingSession> findByUserIdAndEndTimeIsNull(Long userId);
 
+    Optional<FastingSession> findByIdAndUserId(Long id, Long userId);
+
     List<FastingSession> findAllByUserIdAndStartTimeBetween(
             Long userId,
             LocalDateTime startTime,

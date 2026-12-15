@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
 
 @SecurityRequirement(name = "bearerAuth")
 @RestController
@@ -79,4 +80,17 @@ public class FastingSessionController {
 
         return fastingSessionService.getCurrentFasting(userId);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteFastingSession(
+            @PathVariable("id") Long id,
+            Authentication authentication
+    ) {
+        Long userId = (Long) authentication.getPrincipal();
+
+        fastingSessionService.deleteFastingSession(userId, id);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
