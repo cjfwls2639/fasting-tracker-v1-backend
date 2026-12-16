@@ -52,6 +52,15 @@ public class User {
         return nickname;
     }
 
+    public boolean linkGoogleIfAbsent (String subject){
+        if (subject == null || subject.isBlank() || googleSubject != null){
+            return false;
+        }
+
+        googleSubject = subject;
+        return true;
+    }
+
     public static User fromGoogle(String email, String nickname, String googleSubject){
         User user = new User(email, null, nickname);
         user.googleSubject = googleSubject;
