@@ -41,7 +41,7 @@ public class AccountDeletionService {
 
     @Transactional
     public void delete(Long userId, String password, GoogleTokenVerifier.Account google) {
-        User user = users.findForDeletion(userId)
+        User user = users.findForAccountUpdate(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 
         if (!matches(user, password, google)) {

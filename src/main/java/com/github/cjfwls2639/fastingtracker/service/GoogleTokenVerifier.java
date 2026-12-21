@@ -45,7 +45,12 @@ public class GoogleTokenVerifier {
         return verify(encodedToken, true, expectedNonce);
     }
 
-    private Account verify(String encodedToken, boolean forDeletion, String expectedNonce) {
+    public Account verifyForPassword(String encodedToken, String expectedNonce) {
+        if (expectedNonce == null || expectedNonce.isBlank()) throw invalidToken();
+        return verify(encodedToken, true, expectedNonce);
+    }
+
+    private Account verify(String encodedToken, boolean requireFreshToken, String expectedNonce) {
         GoogleIdToken token;
         try {
             token = GoogleIdToken.parse(JSON_FACTORY, encodedToken);
@@ -73,8 +78,8 @@ public class GoogleTokenVerifier {
             );
         }
 
-        if (forDeletion) {
-            // 이 앱의 탈퇴 정책. 일반 로그인과 연동에는 적용하지 않는다.
+        if (requireFreshToken) {
+            // 탈퇴와 최초 비밀번호 설정에 쓰는 재인증 정책. 일반 로그인과 연동에는 적용하지 않는다.
             GoogleDeletionFailure.checkClaims(
                     java.time.Instant.now().getEpochSecond(), payload.getIssuedAtTimeSeconds(),
                     payload.getExpirationTimeSeconds(), expectedNonce, payload.get("nonce"));

@@ -35,6 +35,20 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
+    @Transactional
+    public void setInitialPassword(Long userId, GoogleTokenVerifier.Account google, String password) {
+        // 두 기기가 동시에 요청해도 먼저 설정한 비밀번호를 바꿀 수 없다.
+        User user = userRepository.findForAccountUpdate(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        if (google == null || !user.isLinkedToGoogle(google.subject())) {
+            throw new GoogleDeletionFailure(GoogleDeletionFailure.Code.ACCOUNT_MISMATCH);
+        }
+        if (user.hasPassword() || !user.setInitialPassword(google.subject(), passwordEncoder.encode(password))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT);
+        }
+        // 조회한 엔티티의 변경 사항은 트랜잭션 커밋 시 저장된다.
+    }
+
     public void createUser(UserCreateRequest request) {
 
         if(userRepository.existsByEmail((request.email()))){

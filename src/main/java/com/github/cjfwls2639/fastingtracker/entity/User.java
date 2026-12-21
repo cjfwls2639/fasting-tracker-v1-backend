@@ -73,6 +73,15 @@ public class User {
         return true;
     }
 
+    public boolean setInitialPassword(String verifiedSubject, String passwordHash) {
+        if (password != null || !isLinkedToGoogle(verifiedSubject)
+                || passwordHash == null || passwordHash.isBlank()) {
+            return false;
+        }
+        password = passwordHash;
+        return true;
+    }
+
     public static User fromGoogle(String email, String nickname, String googleSubject){
         User user = new User(email, null, nickname);
         user.googleSubject = googleSubject;
