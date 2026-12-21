@@ -1,6 +1,10 @@
 package com.github.cjfwls2639.fastingtracker.service;
 
+import com.github.cjfwls2639.fastingtracker.dto.CurrentUserResponse;
 import com.github.cjfwls2639.fastingtracker.dto.LoginRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import com.github.cjfwls2639.fastingtracker.dto.UserCreateRequest;
 import com.github.cjfwls2639.fastingtracker.entity.User;
 import com.github.cjfwls2639.fastingtracker.exception.DuplicateEmailException;
@@ -22,6 +26,13 @@ public class UserService {
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional(readOnly = true)
+    public CurrentUserResponse getCurrentUser(Long userId) {
+        return userRepository.findById(userId)
+                .map(CurrentUserResponse::from)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
     public void createUser(UserCreateRequest request) {

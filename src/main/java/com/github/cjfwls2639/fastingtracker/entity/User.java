@@ -48,6 +48,14 @@ public class User {
         return password;
     }
 
+    public boolean hasPassword() {
+        return password != null && !password.isBlank();
+    }
+
+    public boolean hasGoogleLink() {
+        return googleSubject != null && !googleSubject.isBlank();
+    }
+
     public boolean isLinkedToGoogle(String subject) {
         return subject != null && !subject.isBlank() && subject.equals(googleSubject);
     }
