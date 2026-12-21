@@ -25,6 +25,20 @@ public class AccountDeletionService {
         this.passwords = passwords;
     }
 
+    // 계정 선택 직후 호출한다. 계정 생성, 연결, 삭제를 수행하지 않는다.
+    @Transactional(readOnly = true)
+    public void checkGoogle(Long userId, GoogleTokenVerifier.Account google) {
+        User user = users.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        requireLinkedGoogle(user, google);
+    }
+
+    private void requireLinkedGoogle(User user, GoogleTokenVerifier.Account google) {
+        if (google == null || !user.isLinkedToGoogle(google.subject())) {
+            throw new GoogleDeletionFailure(GoogleDeletionFailure.Code.ACCOUNT_MISMATCH);
+        }
+    }
+
     @Transactional
     public void delete(Long userId, String password, GoogleTokenVerifier.Account google) {
         User user = users.findForDeletion(userId)
@@ -45,7 +59,9 @@ public class AccountDeletionService {
 
     private boolean matches(User user, String password, GoogleTokenVerifier.Account google) {
         if (google != null) {
-            return password == null && user.isLinkedToGoogle(google.subject());
+            // 최종 삭제 시 잠금을 획득한 뒤 현재 연결을 다시 확인한다.
+            requireLinkedGoogle(user, google);
+            return password == null;
         }
         return password != null && !password.isBlank() && user.getPassword() != null
                 && passwords.matches(password, user.getPassword());

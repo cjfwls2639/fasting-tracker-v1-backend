@@ -34,14 +34,18 @@ public class GoogleTokenVerifier {
     }
 
     public Account verify(String encodedToken) {
-        return verify(encodedToken, false);
+        return verify(encodedToken, false, null);
     }
 
     public Account verifyForDeletion(String encodedToken) {
-        return verify(encodedToken, true);
+        return verify(encodedToken, true, null);
     }
 
-    private Account verify(String encodedToken, boolean forDeletion) {
+    public Account verifyForDeletion(String encodedToken, String expectedNonce) {
+        return verify(encodedToken, true, expectedNonce);
+    }
+
+    private Account verify(String encodedToken, boolean forDeletion, String expectedNonce) {
         GoogleIdToken token;
         try {
             token = GoogleIdToken.parse(JSON_FACTORY, encodedToken);
@@ -71,11 +75,9 @@ public class GoogleTokenVerifier {
 
         if (forDeletion) {
             // 이 앱의 탈퇴 정책. 일반 로그인과 연동에는 적용하지 않는다.
-            long now = java.time.Instant.now().getEpochSecond();
-            long issued = payload.getIssuedAtTimeSeconds();
-            if (issued < now - 300 || issued > now + 30 || payload.getExpirationTimeSeconds() <= now) {
-                throw invalidToken();
-            }
+            GoogleDeletionFailure.checkClaims(
+                    java.time.Instant.now().getEpochSecond(), payload.getIssuedAtTimeSeconds(),
+                    payload.getExpirationTimeSeconds(), expectedNonce, payload.get("nonce"));
         }
 
         String subject = payload.getSubject();

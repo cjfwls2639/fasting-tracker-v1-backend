@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -133,8 +134,10 @@ class AccountDeletionTest {
                 .thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED))
                 .thenReturn(new GoogleTokenVerifier.Account("other", user.getEmail(), "test"))
                 .thenReturn(new GoogleTokenVerifier.Account(sub, user.getEmail(), "test"));
-        request(user, body).andExpect(status().isForbidden());
-        request(user, body).andExpect(status().isForbidden());
+        request(user, body).andExpect(status().isForbidden())
+                .andExpect(header().string("X-Google-Check", "TOKEN_INVALID"));
+        request(user, body).andExpect(status().isForbidden())
+                .andExpect(header().string("X-Google-Check", "ACCOUNT_MISMATCH"));
         assertTrue(users.existsById(user.getId()));
         request(user, body).andExpect(status().isNoContent());
         assertFalse(users.existsById(user.getId()));
@@ -155,5 +158,37 @@ class AccountDeletionTest {
         request(second, "{\"confirmed\":true,\"idToken\":\"linked\"}").andExpect(status().isNoContent());
         assertFalse(users.existsById(first.getId()));
         assertFalse(users.existsById(second.getId()));
+    }
+
+    @Test
+    void googleCheckCannotDeleteAndDoesNotAuthorizeAnotherProof() throws Exception {
+        String path = "/users/me/verify-google";
+        String sub = UUID.randomUUID().toString();
+        User a = users.save(User.fromGoogle(sub + "@example.com", "test", sub));
+        record(a);
+        String nonce = UUID.randomUUID().toString();
+        String body = """
+                {"idToken":"proof","nonce":"%s"}
+                """.formatted(nonce);
+        var verified = new GoogleTokenVerifier.Account(sub, a.getEmail(), "test");
+        var wrong = new GoogleTokenVerifier.Account("other", a.getEmail(), "test");
+        when(google.verifyForDeletion("proof", nonce)).thenReturn(wrong, verified);
+        String bearer = "Bearer " + jwt.createToken(a.getId());
+        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post(path).header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden())
+                .andExpect(header().string("X-Google-Check", "ACCOUNT_MISMATCH"));
+        mvc.perform(post(path).header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNoContent());
+        when(google.verifyForDeletion("swapped")).thenReturn(wrong);
+        request(a, """
+                {"confirmed":true,"idToken":"swapped"}
+                """).andExpect(status().isForbidden());
+        assertTrue(users.existsById(a.getId()));
+        assertEquals(1, meals.findAllByUserId(a.getId()).size());
+        assertEquals(2, fasts.findAllByUserId(a.getId()).size());
     }
 }
