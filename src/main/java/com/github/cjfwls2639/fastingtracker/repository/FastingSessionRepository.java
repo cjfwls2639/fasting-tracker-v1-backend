@@ -2,6 +2,7 @@ package com.github.cjfwls2639.fastingtracker.repository;
 
 import com.github.cjfwls2639.fastingtracker.entity.FastingSession;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -11,6 +12,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface FastingSessionRepository
         extends JpaRepository<FastingSession, Long> {
+
+    @Modifying
+    @Query("delete from FastingSession r where r.user.id = :userId")
+    int deleteRecordsForUser(@Param("userId") Long userId);
 
     List<FastingSession> findAllByUserId(Long userId);
 

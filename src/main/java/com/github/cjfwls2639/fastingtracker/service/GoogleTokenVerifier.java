@@ -34,6 +34,14 @@ public class GoogleTokenVerifier {
     }
 
     public Account verify(String encodedToken) {
+        return verify(encodedToken, false);
+    }
+
+    public Account verifyForDeletion(String encodedToken) {
+        return verify(encodedToken, true);
+    }
+
+    private Account verify(String encodedToken, boolean forDeletion) {
         GoogleIdToken token;
         try {
             token = GoogleIdToken.parse(JSON_FACTORY, encodedToken);
@@ -59,6 +67,15 @@ public class GoogleTokenVerifier {
                     "Google 로그인 검증에 실패했습니다.",
                     exception
             );
+        }
+
+        if (forDeletion) {
+            // 이 앱의 탈퇴 정책. 일반 로그인과 연동에는 적용하지 않는다.
+            long now = java.time.Instant.now().getEpochSecond();
+            long issued = payload.getIssuedAtTimeSeconds();
+            if (issued < now - 300 || issued > now + 30 || payload.getExpirationTimeSeconds() <= now) {
+                throw invalidToken();
+            }
         }
 
         String subject = payload.getSubject();

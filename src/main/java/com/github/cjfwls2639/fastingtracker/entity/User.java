@@ -48,6 +48,10 @@ public class User {
         return password;
     }
 
+    public boolean isLinkedToGoogle(String subject) {
+        return subject != null && !subject.isBlank() && subject.equals(googleSubject);
+    }
+
     public String getNickname() {
         return nickname;
     }

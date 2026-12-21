@@ -1,6 +1,8 @@
 package com.github.cjfwls2639.fastingtracker.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,6 +13,8 @@ public class RefreshSession {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // V3의 외래 키 규칙을 Hibernate가 만드는 테스트 DB에도 적용한다.
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

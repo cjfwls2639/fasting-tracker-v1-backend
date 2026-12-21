@@ -42,7 +42,10 @@ class SecurityIntegrationTest {
     @Test
     void mealsWithValidJwtReturns200() throws Exception {
 
-        String token = jwtProvider.createToken(1L);
+        User user = userRepository.save(
+                new User("valid-jwt@example.com", "unused", "valid-jwt")
+        );
+        String token = jwtProvider.createToken(user.getId());
 
         mockMvc.perform(
                         get("/meals")

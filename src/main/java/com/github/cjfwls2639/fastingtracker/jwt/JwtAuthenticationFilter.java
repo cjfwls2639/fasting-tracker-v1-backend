@@ -1,5 +1,6 @@
 package com.github.cjfwls2639.fastingtracker.jwt;
 
+import com.github.cjfwls2639.fastingtracker.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,7 +18,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtProvider jwtProvider;
 
-    public JwtAuthenticationFilter(JwtProvider jwtProvider) {
+    private final UserRepository users;
+
+    public JwtAuthenticationFilter(JwtProvider jwtProvider, UserRepository users) {
+        this.users = users;
         this.jwtProvider = jwtProvider;
     }
 
@@ -39,6 +43,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (jwtProvider.validateToken(token)) {
 
                 Long userId = jwtProvider.getUserId(token);
+
+                // 탈퇴 전에 발급한 JWT로는 인증을 설정하지 않는다.
+                if (!users.existsById(userId)) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
