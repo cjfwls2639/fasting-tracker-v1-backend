@@ -21,14 +21,22 @@ public interface FastingSessionRepository
 
     boolean existsByUserIdAndEndTimeIsNull(Long userId);
 
+    boolean existsByUserIdAndEndTimeAfter(Long userId, LocalDateTime startTime);
+
     Optional<FastingSession> findByUserIdAndEndTimeIsNull(Long userId);
 
     Optional<FastingSession> findByIdAndUserId(Long id, Long userId);
 
-    List<FastingSession> findAllByUserIdAndStartTimeBetween(
-            Long userId,
-            LocalDateTime startTime,
-            LocalDateTime endTime
+    @Query("""
+        select f from FastingSession f
+        where f.user.id = :userId
+          and f.startTime >= :startInclusive
+          and f.startTime < :endExclusive
+        """)
+    List<FastingSession> findStartedInRange(
+            @Param("userId") Long userId,
+            @Param("startInclusive") LocalDateTime startInclusive,
+            @Param("endExclusive") LocalDateTime endExclusive
     );
 
     @Query("""

@@ -35,6 +35,7 @@ public class MealService {
         User user = userRepository.findById(userId)
                 .orElseThrow();
 
+        RecordTime.rejectFuture(request.endedAt());
         Meal meal = new Meal(
                 request.mealType(),
                 request.endedAt(),
@@ -85,6 +86,7 @@ public class MealService {
         Meal meal = mealRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new MealNotFoundException(id));
 
+        RecordTime.rejectFuture(request.endedAt());
         meal.update(
                 request.mealType(),
                 request.endedAt(),

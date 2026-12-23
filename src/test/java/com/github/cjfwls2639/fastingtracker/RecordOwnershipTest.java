@@ -56,6 +56,17 @@ class RecordOwnershipTest {
     }
 
     @Test
+    void futureMealIsRejectedOnCreateAndUpdate() {
+        var future = LocalDateTime.now().plusDays(2);
+        assertThrows(IllegalArgumentException.class, () -> meals.createMeal(a,
+                new MealCreateRequest(MealType.LUNCH, future, null, null)));
+        var original = createMeal(a, "사과");
+        assertThrows(IllegalArgumentException.class, () -> meals.updateMeal(original.id(), a,
+                new MealUpdateRequest(MealType.LUNCH, future, null, null)));
+        assertEquals(List.of(original), meals.getMeals(a));
+    }
+
+    @Test
     @DisplayName("각 계정은 자신의 식사만 조회·수정·삭제할 수 있다")
     void ownersCanManageMeals() {
         var first = createMeal(a, "사과");

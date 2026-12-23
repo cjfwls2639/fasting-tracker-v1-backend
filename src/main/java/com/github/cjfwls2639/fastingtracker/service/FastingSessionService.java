@@ -18,7 +18,6 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.github.cjfwls2639.fastingtracker.dto.FastingUpdateRequest;
-import java.time.ZoneId;
 
 @Service
 public class FastingSessionService {
@@ -34,18 +33,31 @@ public class FastingSessionService {
         this.userRepository = userRepository;
     }
 
+    // 첫 단식은 잠글 기록이 없으므로 사용자 행을 잠근다.
+    // 모든 단식 변경은 같은 순서로 잠가 검사와 저장 사이에 다른 변경이 끼지 않게 한다.
+    private User lockUser(Long userId) {
+        return userRepository.findForAccountUpdate(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+
+    @Transactional
     public FastingSessionResponse startFasting(
             Long userId,
             FastingStartRequest request
     ) {
+        User user = lockUser(userId);
+        RecordTime.rejectFuture(request.startTime());
+
         if (fastingSessionRepository.existsByUserIdAndEndTimeIsNull(userId)) {
             throw new IllegalStateException(
                     "이미 진행 중인 단식이 있습니다."
             );
         }
 
-        User user = userRepository.findById(userId)
-                .orElseThrow();
+        // 새 단식은 종료 시각이 없다. 직전 단식의 종료와 같으면 이어서 시작할 수 있다.
+        if (fastingSessionRepository.existsByUserIdAndEndTimeAfter(userId, request.startTime())) {
+            throw new IllegalStateException("이전 단식이 끝나기 전에는 새 단식을 시작할 수 없습니다.");
+        }
 
         FastingSession fastingSession =
                 new FastingSession(request.startTime(), user);
@@ -61,6 +73,8 @@ public class FastingSessionService {
             Long userId,
             FastingEndRequest request
     ) {
+        lockUser(userId);
+        RecordTime.rejectFuture(request.endTime());
         FastingSession session =
                 fastingSessionRepository.findByUserIdAndEndTimeIsNull(userId)
                         .orElseThrow(() ->
@@ -96,19 +110,18 @@ public class FastingSessionService {
             LocalDate startDate,
             LocalDate endDate
     ) {
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("조회 시작일은 종료일보다 늦을 수 없습니다.");
+        }
         LocalDateTime startTime = startDate.atStartOfDay();
 
-        LocalDateTime endTime = endDate
+        LocalDateTime endExclusive = endDate
                 .plusDays(1)
                 .atStartOfDay();
 
         List<FastingSession> sessions =
                 fastingSessionRepository
-                        .findAllByUserIdAndStartTimeBetween(
-                                userId,
-                                startTime,
-                                endTime
-                        );
+                        .findStartedInRange(userId, startTime, endExclusive);
 
         List<FastingSessionResponse> responses = new ArrayList<>();
 
@@ -139,6 +152,7 @@ public class FastingSessionService {
     }
     @Transactional
     public void deleteFastingSession(Long userId, Long id) {
+        lockUser(userId);
 
         FastingSession session = fastingSessionRepository
                 .findByIdAndUserId(id, userId)
@@ -173,7 +187,7 @@ public class FastingSessionService {
             Long id,
             FastingUpdateRequest request
     ) {
-        // 1. 본인 소유 기록 조회
+        lockUser(userId);
         FastingSession session = fastingSessionRepository
                 .findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -181,7 +195,6 @@ public class FastingSessionService {
                         "단식 기록을 찾을 수 없습니다."
                 ));
 
-        // 2. 진행 중인 단식 수정 방지
         if (session.getEndTime() == null) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -192,7 +205,6 @@ public class FastingSessionService {
         LocalDateTime startTime = request.startTime();
         LocalDateTime endTime = request.endTime();
 
-        // 3. 시작 시간과 종료 시간 순서 검증
         if (!endTime.isAfter(startTime)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -200,18 +212,8 @@ public class FastingSessionService {
             );
         }
 
-        // 4. 미래 시간 입력 방지
-        LocalDateTime now =
-                LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        RecordTime.rejectFuture(endTime);
 
-        if (endTime.isAfter(now)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "미래 시간은 입력할 수 없습니다."
-            );
-        }
-
-        // 5. 다른 단식 기록과 시간 중복 검사
         long overlapCount =
                 fastingSessionRepository.countOverlappingSessions(
                         userId,
@@ -227,7 +229,6 @@ public class FastingSessionService {
             );
         }
 
-        // 6. 단식 기록 수정
         session.update(startTime, endTime);
 
         return toResponse(session);

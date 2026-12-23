@@ -56,15 +56,17 @@ public class AuthTokenService {
         RefreshSession session = lockSession(tokenHash).orElse(null);
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
 
+        if (session == null || !session.isActiveAt(now)) {
+            return Optional.empty();
+        }
+
         RefreshToken token = tokenRepository.findByTokenHashForUpdate(tokenHash).orElse(null);
         if (token == null) {
             return Optional.empty();
         }
         if (token.isUsed()) {
+            // 교체된 토큰이 다시 오면 같은 세션의 새 토큰도 갱신에 쓸 수 없게 한다.
             session.revoke(now);
-            return Optional.empty();
-        }
-        if (session == null || !session.isActiveAt(now)) {
             return Optional.empty();
         }
 
