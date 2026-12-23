@@ -9,3 +9,18 @@ out
 .env.*
 
 *.iml
+
+# Local HTTP requests, credentials and database backups
+**/*.http
+**/*.rest
+**/http-client*.json
+**/.httpClient
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/*.dump
+**/*.sql.gz
+backups/

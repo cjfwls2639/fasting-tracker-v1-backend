@@ -36,4 +36,26 @@ out/
 ### VS Code ###
 .vscode/
 
+
+# Local credentials and exported data
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.log
+*.sql.gz
+*.dump
+/backups/
+
+# IntelliJ HTTP Client의 로컬 환경 파일과 요청 이력
+http-client.env.json
+http-client.private.env.json
+.httpClient/
+*.http
+*.rest
+!/src/test/http/meal.example.http
