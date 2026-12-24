@@ -2,7 +2,7 @@
 
 식사와 단식을 따로 기록하는 Android 앱의 서버입니다. 식사를 과거 시각으로 추가해도 진행 중인 단식이 자동으로 끝나지 않습니다. 사용자가 직접 시작하고 종료한 구간을 보존합니다.
 
-[Android 앱](https://github.com/cjfwls2639/fasting-tracker-android) · [시스템 구조와 ERD](docs/architecture.md) · [장애 분석과 재현](docs/troubleshooting.md) · [자동 테스트](src/test/java/com/github/cjfwls2639/fastingtracker)
+[Android 앱](https://github.com/cjfwls2639/fasting-tracker-v1-android) · [시스템 구조와 ERD](docs/architecture.md) · [장애 분석과 재현](docs/troubleshooting.md) · [자동 테스트](src/test/java/com/github/cjfwls2639/fastingtracker)
 
 **Java 21 · Spring Boot 4.1 · Spring Security · Spring Data JPA · MySQL · Flyway · Docker**
 
